@@ -36,6 +36,8 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
   const members = createMembersRepo(db);
   const loginLimiter = new RateLimiter({ windowMs: 15 * 60 * 1000, max: 5 });
   const loginIpLimiter = new RateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
+  // Par compte, indépendamment de l'IP (l'en-tête X-Forwarded-For peut être falsifié).
+  const loginAccountLimiter = new RateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
   const publicLimiter = new RateLimiter({ windowMs: 60 * 60 * 1000, max: 40 });
 
   const audit = (user, action, entity, entityId, details, ip) => {
@@ -183,7 +185,7 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
     const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
     const password = String(body.password || '').slice(0, 200);
     const key = `${ip}|${email}`;
-    const wait = Math.max(loginLimiter.blocked(key), loginIpLimiter.blocked(ip));
+    const wait = Math.max(loginLimiter.blocked(key), loginIpLimiter.blocked(ip), loginAccountLimiter.blocked(email));
     if (wait) {
       throw new HttpError(429, `Trop de tentatives. Réessayez dans ${Math.ceil(wait / 60)} min.`, { retry_after: wait });
     }
@@ -192,10 +194,12 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
     if (!ok || !user?.actif) {
       loginLimiter.hit(key);
       loginIpLimiter.hit(ip);
+      loginAccountLimiter.hit(email);
       audit(null, 'connexion_echouee', 'user', user?.id, { email }, ip);
       throw new HttpError(401, 'Identifiants incorrects.');
     }
     loginLimiter.reset(key);
+    loginAccountLimiter.reset(email);
     const token = newToken();
     const now = Date.now();
     db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);

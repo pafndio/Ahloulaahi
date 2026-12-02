@@ -73,6 +73,8 @@ npm test
 | `TRUST_PROXY=1` | Derrière un reverse proxy (IP réelle, détection HTTPS) | — |
 
 ### Mise en production
+Le guide pas à pas pour Render et le domaine `ahloulahi.sn` est dans [DEPLOIEMENT.md](DEPLOIEMENT.md) ; la configuration est dans `render.yaml`.
+
 - Servez l'application en **HTTPS** (obligatoire pour l'installation PWA et le service worker hors `localhost`),
   par exemple derrière Nginx ou Caddy avec `TRUST_PROXY=1`.
 - Sauvegardez régulièrement le dossier `data/` (base SQLite).

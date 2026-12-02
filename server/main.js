@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { createApp } from './app.js';
-import { hashPassword } from './security.js';
+import { hashPassword, passwordProblem } from './security.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -15,6 +15,11 @@ const db = openDb(DB_FILE);
 if (!db.prepare('SELECT COUNT(*) n FROM users').get().n) {
   const email = (process.env.ADMIN_EMAIL || 'admin@ahloulaahi.sn').toLowerCase();
   const password = process.env.ADMIN_PASSWORD || `Ahl-${randomBytes(9).toString('base64url')}`;
+  const problem = process.env.ADMIN_PASSWORD && passwordProblem(process.env.ADMIN_PASSWORD);
+  if (problem) {
+    console.error(`\n  ADMIN_PASSWORD refusé : ${problem}\n`);
+    process.exit(1);
+  }
   db.prepare('INSERT INTO users (nom, email, password_hash, role, must_change_password) VALUES (?,?,?,?,1)')
     .run('Administrateur', email, await hashPassword(password), 'admin');
   console.log('\n  Compte administrateur créé');

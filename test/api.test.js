@@ -102,6 +102,17 @@ test('connexion : mauvais mot de passe puis verrouillage', async () => {
   assert.equal((await call('/api/auth/login', { method: 'POST', body: bad })).status, 429);
 });
 
+test('verrouillage par compte même si l’IP change (X-Forwarded-For falsifié)', async () => {
+  const pdb = openDb(':memory:');
+  const srv = createServer(createApp({ db: pdb, trustProxy: true, log: { error() {} } }));
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${srv.address().port}/api/auth/login`;
+  const tryLogin = (i) => fetch(url, { method: 'POST', headers: { ...H, 'X-Forwarded-For': `10.0.0.${i}` }, body: JSON.stringify({ email: 'cible@test.sn', password: 'x' }) });
+  for (let i = 0; i < 20; i++) assert.equal((await tryLogin(i)).status, 401);
+  assert.equal((await tryLogin(99)).status, 429);
+  srv.close();
+});
+
 test('cookie de session HttpOnly et SameSite=Strict', async () => {
   const r = await call('/api/auth/login', { method: 'POST', body: ADMIN });
   const c = r.headers.get('set-cookie');

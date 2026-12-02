@@ -23,8 +23,9 @@ Durée : environ 30 minutes, plus le délai de propagation du domaine (de quelqu
    - `ADMIN_PASSWORD` : le mot de passe provisoire choisi au point 0. Il sert uniquement à créer le compte au premier démarrage.
 5. Cliquez sur **Apply**, puis attendez que le déploiement passe à **Live** (2 à 3 minutes).
 6. Ouvrez l'adresse fournie, de la forme `https://ahloulaahi.onrender.com` :
-   - le formulaire public est à la racine du site ;
-   - l'administration est sur `/admin`. Connectez-vous et choisissez votre mot de passe définitif.
+   - la page d'accueil est à la racine du site ;
+   - l'espace sécurisé est sur `/espace/`. Connectez-vous et choisissez votre mot de passe définitif.
+7. Créez ensuite les comptes des responsables et des agents de recensement (**Utilisateurs**).
 
 ## 2. Brancher le domaine ahloulahi.sn
 
@@ -41,7 +42,7 @@ Durée : environ 30 minutes, plus le délai de propagation du domaine (de quelqu
    Supprimez les anciens enregistrements `A` ou `CNAME` existants sur `@` et `www`, par exemple une page de parking.
 3. Revenez sur Render et cliquez sur **Verify**. Le certificat HTTPS est créé automatiquement.
 
-Le site est alors en ligne sur **https://ahloulahi.sn** (formulaire) et **https://ahloulahi.sn/admin** (administration).
+Le site est alors en ligne sur **https://ahloulahi.sn** (page d'accueil) et **https://ahloulahi.sn/espace/** (espace sécurisé).
 
 ## 3. Après la mise en ligne
 

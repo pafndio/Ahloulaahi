@@ -9,17 +9,18 @@ const ROLE_INFO = {
   admin: { tone: 'brand', desc: 'Accès complet, gestion des comptes et du journal.' },
   editeur: { tone: 'blue', desc: 'Consulte, crée, modifie, valide et exporte les fiches.' },
   lecteur: { tone: 'gray', desc: 'Consultation du tableau de bord et des fiches.' },
+  agent: { tone: 'amber', desc: 'Saisit les inscriptions sur le terrain, sans accès au registre.' },
 };
 
 export async function render(view) {
   view.innerHTML = `
     <div class="view-head">
-      <div><h1>Utilisateurs</h1><p>Comptes autorisés à accéder à l’administration.</p></div>
+      <div><h1>Utilisateurs</h1><p>Comptes autorisés à accéder à l’espace sécurisé.</p></div>
       <div class="actions"><button class="btn btn-primary" id="new-user">${icon('plus')} Nouvel utilisateur</button></div>
     </div>
-    <div class="kpis">${ROLES.map((r) => `
+    <div class="kpis kpis-4">${ROLES.map((r) => `
       <div class="card kpi"><div class="kpi-top"><span class="kpi-label">${r.label}</span>
-        <span class="kpi-ico tone-${ROLE_INFO[r.value].tone}">${icon(r.value === 'admin' ? 'shield' : r.value === 'editeur' ? 'edit' : 'eye')}</span></div>
+        <span class="kpi-ico tone-${ROLE_INFO[r.value].tone}">${icon({ admin: 'shield', editeur: 'edit', lecteur: 'eye', agent: 'pin' }[r.value])}</span></div>
         <div class="kpi-value" data-role-count="${r.value}">—</div><div class="kpi-sub">${ROLE_INFO[r.value].desc}</div></div>`).join('')}</div>
     <section class="card table-card"><div class="table-wrap" style="display:block"><table class="data">
       <thead><tr><th>Utilisateur</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th></th></tr></thead>

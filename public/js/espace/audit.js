@@ -2,7 +2,7 @@ import { esc, icon, fmtDateTime, timeAgo } from '../ui.js';
 import { api } from './api.js';
 
 const ACTIONS = {
-  inscription: ['Nouvelle inscription publique', 'plus', 'brand'],
+  inscription: ['Nouvelle inscription', 'plus', 'brand'],
   creation: ['Fiche créée', 'plus', 'brand'],
   modification: ['Fiche modifiée', 'edit', 'blue'],
   suppression: ['Fiche supprimée', 'trash', 'red'],

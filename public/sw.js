@@ -1,15 +1,15 @@
 /* Service worker — Ahlou Lahi */
-const VERSION = 'ahl-v1';
+const VERSION = 'ahl-v2';
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
-  '/css/base.css', '/css/card.css', '/css/form.css',
-  '/js/form.js', '/js/ui.js', '/js/geo.js', '/js/schema.js', '/js/member-fields.js', '/js/outbox.js', '/js/pwa.js', '/js/card.js',
-  '/data/senegal.json',
+  '/css/base.css', '/css/card.css', '/css/landing.css', '/css/wizard.css', '/css/admin.css',
+  '/js/landing.js', '/js/ui.js', '/js/geo.js', '/js/schema.js', '/js/member-fields.js', '/js/outbox.js', '/js/pwa.js', '/js/card.js',
+  '/data/senegal.json', '/data/regions-paths.json',
   '/fonts/jakarta-latin.woff2', '/fonts/jakarta-latin-ext.woff2',
   '/icons/logo.svg', '/icons/icon-192.png', '/icons/icon-512.png',
-  '/admin/', '/css/admin.css', '/vendor/chart.umd.js', '/data/regions-paths.json',
-  '/js/admin/app.js', '/js/admin/api.js', '/js/admin/dashboard.js', '/js/admin/members.js',
-  '/js/admin/users.js', '/js/admin/audit.js', '/js/admin/account.js', '/js/admin/map.js', '/js/admin/widgets.js',
+  '/espace/', '/vendor/chart.umd.js',
+  '/js/espace/app.js', '/js/espace/api.js', '/js/espace/inscription.js', '/js/espace/dashboard.js', '/js/espace/members.js',
+  '/js/espace/users.js', '/js/espace/audit.js', '/js/espace/account.js', '/js/espace/map.js', '/js/espace/widgets.js',
 ];
 
 self.addEventListener('install', (e) => {
@@ -34,10 +34,10 @@ self.addEventListener('fetch', (e) => {
       try {
         const res = await fetch(req);
         const c = await caches.open(VERSION);
-        c.put(url.pathname.startsWith('/admin') ? '/admin/' : '/', res.clone());
+        c.put(url.pathname.startsWith('/espace') ? '/espace/' : '/', res.clone());
         return res;
       } catch {
-        return (await caches.match(url.pathname.startsWith('/admin') ? '/admin/' : '/')) || Response.error();
+        return (await caches.match(url.pathname.startsWith('/espace') ? '/espace/' : '/')) || Response.error();
       }
     })());
     return;
@@ -77,10 +77,12 @@ async function flush() {
     if (item.error) continue;
     const res = await fetch('/api/inscriptions', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
       body: JSON.stringify({ ...item.payload, offline: true }),
     });
     if (res.ok) { await idb('readwrite', (s) => s.delete(item.id)); sent++; }
+    else if (res.status === 401 || res.status === 403) break; // reconnexion nécessaire
     else if (res.status >= 400 && res.status < 500 && res.status !== 429) {
       const body = await res.json().catch(() => ({}));
       await idb('readwrite', (s) => s.put({ ...item, error: body.error || 'Inscription refusée.' }));

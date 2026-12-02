@@ -1,30 +1,6 @@
-/* Page publique — formulaire d'inscription */
-.hero { color: #fff; padding: env(safe-area-inset-top) 0 120px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1040px; margin: 0 auto; padding: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
-.brand img { border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
-.brand span { display: flex; flex-direction: column; line-height: 1.1; }
-.brand strong { font-size: 17px; letter-spacing: .01em; }
-.brand small { color: var(--gold-300); font-size: 15px; }
-.topbar-actions { display: flex; align-items: center; gap: 8px; }
-.btn-glass { --btn-bg: rgba(255, 255, 255, .1); --btn-fg: #fff; --btn-border: rgba(255, 255, 255, .18); backdrop-filter: blur(6px); }
-.btn-glass:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .3); }
-.net-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, .1); }
-.net-pill .ico { width: 14px; height: 14px; }
-.net-pill.off { background: rgba(240, 138, 93, .25); color: #ffd9c7; }
-
-.hero-content { max-width: 1040px; margin: 0 auto; padding: 28px 16px 0; }
-.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: var(--gold-300); }
-.hero h1 { font-size: clamp(30px, 5.5vw, 50px); font-weight: 800; margin: 10px 0 14px; letter-spacing: -0.025em; }
-.lead { max-width: 560px; color: rgba(255, 255, 255, .82); font-size: 16px; }
-.hero-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 22px 0 0; }
-.hero-chips li { padding: 7px 14px; border-radius: 99px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); font-size: 13px; color: rgba(255, 255, 255, .85); }
-.hero-chips span { font-weight: 800; color: var(--gold-300); margin-right: 3px; }
-
-.main { max-width: 1040px; margin: -88px auto 0; padding: 0 16px 40px; position: relative; }
-
-/* Assistant */
-.wizard { overflow: hidden; box-shadow: var(--shadow-lg); }
+/* Assistant d'inscription (vue « Nouvelle inscription » de l'espace) */
+.wizard, .success { max-width: 1040px; margin: 0 auto; }
+.wizard { overflow: hidden; box-shadow: var(--shadow); }
 .stepper { list-style: none; margin: 0; padding: 18px 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .stepper li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-3); }
 .stepper .num { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1.5px solid var(--border-strong); font-weight: 700; transition: .2s; }
@@ -62,8 +38,6 @@
 .photo-empty .ico { width: 26px; height: 26px; }
 .photo-text { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 
-.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-
 /* Récapitulatif */
 .review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .review-block { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--surface-2); }
@@ -88,7 +62,7 @@
 .outbox-item .err { color: var(--danger); font-size: 13px; flex-basis: 100%; }
 
 /* Succès + carte de membre */
-.success { padding: 36px 24px; text-align: center; box-shadow: var(--shadow-lg); }
+.success { padding: 36px 24px; text-align: center; box-shadow: var(--shadow); }
 .success-icon { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--success-soft); color: var(--success); animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
 .success-icon .ico { width: 36px; height: 36px; }
 .success-icon.pending { background: var(--warning-soft); color: var(--warning); }
@@ -96,8 +70,6 @@
 .success h2 { font-size: 26px; font-weight: 800; }
 .success > p { color: var(--text-2); max-width: 520px; margin: 8px auto 0; }
 .success-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-
-.site-footer { text-align: center; padding: 8px 16px 32px; font-size: 12.5px; color: var(--text-3); }
 
 @media (max-width: 760px) {
   .grid-3 { grid-template-columns: 1fr; }
@@ -115,14 +87,11 @@
   .wizard-nav { margin: 20px -16px 0; padding-left: 16px; padding-right: 16px; }
   .wizard-nav .btn { min-width: 0; flex: 1; }
   .step-count { display: none; }
-  .topbar .btn-glass { display: none; }
-  .hero { padding-bottom: 100px; }
-  .lead { font-size: 15px; }
   .stepper li.active .lbl { display: none; }
 }
 @media print {
-  .hero, .site-footer, .success-actions, .wizard, .outbox { display: none !important; }
-  .main { margin: 0; }
+  body.print-success .shell > :not(.main-col), body.print-success .topnav, body.print-success .view > :not(.success),
+  body.print-success .success-actions { display: none !important; }
   .success { box-shadow: none; border: 0; }
   .member-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

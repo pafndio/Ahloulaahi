@@ -9,16 +9,34 @@ initTheme();
 registerSW();
 
 const root = document.getElementById('root');
-export const state = { user: null, pending: 0 };
-export const can = (role) => ({ lecteur: 1, editeur: 2, admin: 3 }[state.user?.role] >= { lecteur: 1, editeur: 2, admin: 3 }[role]);
+export const state = { user: null, pending: 0, offline: false };
+const RANK = { agent: 0, lecteur: 1, editeur: 2, admin: 3 };
+export const can = (role) => RANK[state.user?.role] >= RANK[role];
 
+// `role` : rang minimum ; `roles` : liste explicite ; `any` : tout utilisateur connecté.
 const VIEWS = {
-  tableau: { title: 'Tableau de bord', icon: 'grid', load: () => import('./dashboard.js') },
-  membres: { title: 'Membres', icon: 'users', load: () => import('./members.js') },
-  utilisateurs: { title: 'Utilisateurs', icon: 'shield', load: () => import('./users.js'), role: 'admin' },
-  journal: { title: 'Journal d’activité', icon: 'log', load: () => import('./audit.js'), role: 'admin' },
-  compte: { title: 'Mon compte', icon: 'key', load: () => import('./account.js') },
+  tableau: { title: 'Tableau de bord', icon: 'grid', group: 'pilotage', load: () => import('./dashboard.js'), role: 'lecteur' },
+  membres: { title: 'Membres', icon: 'users', group: 'pilotage', load: () => import('./members.js'), role: 'lecteur' },
+  inscription: { title: 'Nouvelle inscription', icon: 'plus', group: 'pilotage', load: () => import('./inscription.js'), roles: ['agent', 'editeur', 'admin'], offline: true },
+  utilisateurs: { title: 'Utilisateurs', icon: 'shield', group: 'admin', load: () => import('./users.js'), role: 'admin' },
+  journal: { title: 'Journal d’activité', icon: 'log', group: 'admin', load: () => import('./audit.js'), role: 'admin' },
+  compte: { title: 'Mon compte', icon: 'key', group: 'admin', load: () => import('./account.js'), any: true },
 };
+const allowed = (v) => (state.offline ? v.offline
+  : v.any || (v.roles ? v.roles.includes(state.user?.role) : can(v.role)));
+const homeView = () => (allowed(VIEWS.tableau) ? 'tableau' : 'inscription');
+
+// Mémorise l'utilisateur pour la saisie hors-ligne (aucune donnée du registre).
+const USER_KEY = 'ahl-user';
+function rememberUser(u) {
+  try {
+    if (u) localStorage.setItem(USER_KEY, JSON.stringify({ nom: u.nom, role: u.role }));
+    else localStorage.removeItem(USER_KEY);
+  } catch { /* stockage indisponible */ }
+}
+function rememberedUser() {
+  try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; }
+}
 
 // ---------- Connexion ----------
 function renderLogin(message) {
@@ -43,7 +61,7 @@ function renderLogin(message) {
     <section class="login-panel">
       <form class="login-box" id="login-form" novalidate>
         <span class="lock">${icon('lock')}</span>
-        <div><h2>Connexion sécurisée</h2><p class="muted">Espace réservé aux responsables autorisés.</p></div>
+        <div><h2>Connexion sécurisée</h2><p class="muted">Espace réservé aux membres habilités de l’organisation.</p></div>
         <div id="login-alert">${message ? `<div class="alert alert-info">${icon('alert')}<span>${esc(message)}</span></div>` : ''}</div>
         <div class="field"><label for="l-email">Adresse e-mail</label>
           <input class="input" id="l-email" name="email" type="email" autocomplete="username" required autofocus></div>
@@ -51,7 +69,7 @@ function renderLogin(message) {
           <div class="pw-wrap"><input class="input" id="l-pw" name="password" type="password" autocomplete="current-password" required>
           <button type="button" id="pw-toggle" aria-label="Afficher le mot de passe">${icon('eye')}</button></div></div>
         <button class="btn btn-primary btn-block" type="submit" id="login-btn">${icon('lock')} Se connecter</button>
-        <a class="tiny" href="/">← Retour au formulaire d’inscription</a>
+        <a class="tiny" href="/">← Retour à l’accueil</a>
       </form>
     </section>
   </div>`;
@@ -74,6 +92,8 @@ function renderLogin(message) {
     try {
       const { user } = await api('/api/auth/login', { method: 'POST', body: { email: fd.get('email'), password: fd.get('password') } });
       state.user = user;
+      state.offline = false;
+      rememberUser(user);
       start();
     } catch (err) {
       alertBox.innerHTML = `<div class="alert alert-err">${icon('alert')}<span>${esc(err.message)}</span></div>`;
@@ -111,6 +131,7 @@ function renderForcedPassword() {
 async function logout() {
   try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* déjà déconnecté */ }
   state.user = null;
+  rememberUser(null);
   location.hash = '';
   renderLogin('Vous êtes déconnecté.');
 }
@@ -118,6 +139,7 @@ async function logout() {
 onAuthLost((err) => {
   if (err.body?.code === 'PASSWORD_CHANGE_REQUIRED') { renderForcedPassword(); return; }
   state.user = null;
+  rememberUser(null);
   renderLogin('Votre session a expiré. Veuillez vous reconnecter.');
 });
 
@@ -125,18 +147,21 @@ onAuthLost((err) => {
 function renderShell() {
   const u = state.user;
   const role = ROLES.find((r) => r.value === u.role)?.label;
-  const navItems = Object.entries(VIEWS).filter(([, v]) => !v.role || can(v.role));
+  const navItems = Object.entries(VIEWS).filter(([, v]) => allowed(v));
+  const link = ([k, v]) => `<a href="#/${k}" data-nav="${k}">${icon(v.icon)} ${v.title}${k === 'membres' ? '<span class="count" id="pending-count" hidden></span>' : ''}</a>`;
+  const group = (g, label) => {
+    const items = navItems.filter(([, v]) => v.group === g);
+    return items.length ? `<div class="nav-label">${label}</div>${items.map(link).join('')}` : '';
+  };
   root.innerHTML = `
   <div class="shell" id="shell">
     <aside class="sidebar pattern-dark" id="sidebar">
-      <a class="brand" href="#/tableau"><img src="/icons/logo.svg" alt="">
+      <a class="brand" href="#/${homeView()}"><img src="/icons/logo.svg" alt="">
         <span><strong>Ahlou Lahi</strong><small class="ar" lang="ar">أهل الله</small></span></a>
       <nav class="nav" aria-label="Navigation principale">
-        <div class="nav-label">Pilotage</div>
-        ${navItems.slice(0, 2).map(([k, v]) => `<a href="#/${k}" data-nav="${k}">${icon(v.icon)} ${v.title}${k === 'membres' ? '<span class="count" id="pending-count" hidden></span>' : ''}</a>`).join('')}
-        <div class="nav-label">Administration</div>
-        ${navItems.slice(2).map(([k, v]) => `<a href="#/${k}" data-nav="${k}">${icon(v.icon)} ${v.title}</a>`).join('')}
-        <a href="/" target="_blank" rel="noopener">${icon('plus')} Formulaire public</a>
+        ${group('pilotage', 'Pilotage')}
+        ${group('admin', state.offline ? '' : 'Compte & administration')}
+        <a href="/">${icon('home')} Page d’accueil</a>
       </nav>
       <div class="sidebar-foot">
         <div class="who"><span class="avatar sm" style="--h:${avatarHue(u.nom)}">${esc(initials(...u.nom.split(' ')))}</span>
@@ -150,11 +175,11 @@ function renderShell() {
     <div class="main-col">
       <header class="topnav">
         <button class="btn btn-ghost btn-icon menu-btn" id="menu-btn" aria-label="Menu">${icon('menu')}</button>
-        <form class="gsearch" id="gsearch" role="search">
+        ${allowed(VIEWS.membres) ? `<form class="gsearch" id="gsearch" role="search">
           ${icon('search')}
           <input class="input" type="search" name="q" placeholder="Rechercher un membre…" title="Nom, téléphone, n° électeur, CNI, matricule…" aria-label="Recherche globale">
           <kbd>Ctrl K</kbd>
-        </form>
+        </form>` : ''}
         <span class="spacer"></span>
         <span class="net-dot" id="net-dot"><span>En ligne</span></span>
       </header>
@@ -173,7 +198,7 @@ function renderShell() {
     route();
   });
   const gs = document.getElementById('gsearch');
-  gs.addEventListener('submit', (e) => {
+  gs?.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = gs.q.value.trim();
     location.hash = `#/membres${q ? `?q=${encodeURIComponent(q)}` : ''}`;
@@ -183,6 +208,8 @@ function renderShell() {
     if (!d) return;
     d.classList.toggle('off', !on);
     d.querySelector('span').textContent = on ? 'En ligne' : 'Hors-ligne';
+    // Retour du réseau en mode hors-ligne : on revérifie la session.
+    if (on && state.offline) location.reload();
   });
 }
 
@@ -206,15 +233,15 @@ export function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
   const [path, query = ''] = h.split('?');
   const parts = path.split('/').filter(Boolean);
-  return { name: parts[0] || 'tableau', id: parts[1], query: Object.fromEntries(new URLSearchParams(query)) };
+  return { name: parts[0] || '', id: parts[1], query: Object.fromEntries(new URLSearchParams(query)) };
 }
 
 let routeToken = 0;
 async function route() {
   if (!state.user || !document.getElementById('view')) return;
   const { name, id, query } = parseHash();
-  const v = VIEWS[name] && (!VIEWS[name].role || can(VIEWS[name].role)) ? VIEWS[name] : VIEWS.tableau;
-  const key = VIEWS[name] === v ? name : 'tableau';
+  const key = VIEWS[name] && allowed(VIEWS[name]) ? name : homeView();
+  const v = VIEWS[key];
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
   document.title = `${v.title} — Ahlou Lahi`;
   const gs = document.querySelector('#gsearch input');
@@ -233,6 +260,7 @@ async function start() {
   if (state.user.must_change_password) return renderForcedPassword();
   renderShell();
   await route();
+  if (state.offline || !allowed(VIEWS.membres)) return;
   try {
     const s = await api('/api/members', { query: { statut: 'en_attente', limit: 1 } });
     setPending(s.total);
@@ -243,8 +271,18 @@ async function start() {
   try {
     const { user } = await api('/api/auth/me');
     state.user = user;
+    rememberUser(user);
     start();
   } catch (err) {
+    const cached = rememberedUser();
+    if (err.status === 0 && cached && ['agent', 'editeur', 'admin'].includes(cached.role)) {
+      // Hors-ligne : seule la saisie d'inscriptions est proposée, sans aucune donnée du registre.
+      state.user = cached;
+      state.offline = true;
+      start();
+      toast('Hors-ligne : saisie des inscriptions uniquement. Elles seront envoyées au retour du réseau.');
+      return;
+    }
     renderLogin(err.status === 0 ? err.message : '');
   }
 })();

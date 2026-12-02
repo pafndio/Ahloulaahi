@@ -30,7 +30,9 @@ class HttpError extends Error {
   constructor(status, message, extra) { super(message); this.status = status; this.extra = extra; }
 }
 
-const ROLE_RANK = { lecteur: 1, editeur: 2, admin: 3 };
+// L'agent de recensement saisit des inscriptions mais ne consulte pas le registre.
+const ROLE_RANK = { agent: 0, lecteur: 1, editeur: 2, admin: 3 };
+const CAN_REGISTER = ['agent', 'editeur', 'admin'];
 
 export function createApp({ db, secureCookies = false, trustProxy = false, log = console }) {
   const members = createMembersRepo(db);
@@ -38,11 +40,10 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
   const loginIpLimiter = new RateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
   // Par compte, indépendamment de l'IP (l'en-tête X-Forwarded-For peut être falsifié).
   const loginAccountLimiter = new RateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
-  const publicLimiter = new RateLimiter({ windowMs: 60 * 60 * 1000, max: 40 });
 
   const audit = (user, action, entity, entityId, details, ip) => {
     db.prepare('INSERT INTO audit (user_id, user_nom, action, entity, entity_id, details, ip) VALUES (?,?,?,?,?,?,?)')
-      .run(user?.id ?? null, user?.nom ?? 'Formulaire public', action, entity ?? null, entityId ?? null,
+      .run(user?.id ?? null, user?.nom ?? 'Système', action, entity ?? null, entityId ?? null,
         details ? JSON.stringify(details) : null, ip ?? null);
   };
 
@@ -126,13 +127,15 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
     return { id: row.id, nom: row.nom, email: row.email, role: row.role, must_change_password: Boolean(row.must_change_password), tokenHash: row.token_hash };
   }
 
-  function requireUser(req, minRole = 'lecteur') {
+  function requireUser(req, minRole = 'lecteur', roles = null) {
     const user = currentUser(req);
     if (!user) throw new HttpError(401, 'Authentification requise.');
     if (user.must_change_password && !req.allowPasswordChange) {
       throw new HttpError(403, 'Vous devez changer votre mot de passe.', { code: 'PASSWORD_CHANGE_REQUIRED' });
     }
-    if (ROLE_RANK[user.role] < ROLE_RANK[minRole]) throw new HttpError(403, 'Droits insuffisants.');
+    if (roles ? !roles.includes(user.role) : ROLE_RANK[user.role] < ROLE_RANK[minRole]) {
+      throw new HttpError(403, 'Droits insuffisants.');
+    }
     return user;
   }
 
@@ -156,19 +159,16 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
 
   route('GET', '/api/health', (req, res) => json(res, 200, { ok: true, time: new Date().toISOString() }));
 
-  // Inscription publique depuis la PWA.
+  // Inscription saisie par un agent (formulaire de l'espace, y compris hors-ligne).
   route('POST', '/api/inscriptions', async (req, res, { ip }) => {
     checkCsrf(req);
-    const wait = publicLimiter.blocked(ip);
-    if (wait) throw new HttpError(429, 'Trop d’inscriptions depuis cet appareil. Réessayez plus tard.', { retry_after: wait });
+    const user = requireUser(req, null, CAN_REGISTER);
     const body = await readJson(req);
-    if (body.website) return json(res, 201, { ok: true }); // pot de miel anti-robots
     const { data, errors } = validateMember(body);
     if (errors) return json(res, 422, { error: 'Certains champs sont invalides.', fields: errors });
-    publicLimiter.hit(ip);
     try {
-      const m = members.create(data, { source: body.offline ? 'hors-ligne' : 'formulaire' });
-      audit(null, 'inscription', 'member', m.id, { matricule: m.matricule }, ip);
+      const m = members.create(data, { source: body.offline ? 'hors-ligne' : 'formulaire', userId: user.id });
+      audit(user, 'inscription', 'member', m.id, { matricule: m.matricule }, ip);
       json(res, 201, { ok: true, matricule: m.matricule, prenom: m.prenom, nom: m.nom, commune: m.commune, region: m.region });
     } catch (e) {
       if (e instanceof DuplicateError) {
@@ -229,7 +229,7 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
   route('POST', '/api/auth/password', async (req, res, { ip }) => {
     checkCsrf(req);
     req.allowPasswordChange = true;
-    const user = requireUser(req);
+    const user = requireUser(req, 'agent'); // tout utilisateur connecté
     const body = await readJson(req);
     const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id);
     if (!(await verifyPassword(String(body.current || ''), row.password_hash))) {
@@ -443,7 +443,7 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
   async function serveStatic(req, res, pathname) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return false;
     let p = decodeURIComponent(pathname);
-    if (p === '/admin' || p === '/admin/') p = '/admin/index.html';
+    if (p === '/espace') p = '/espace/index.html';
     if (p.endsWith('/')) p += 'index.html';
     const file = normalize(join(PUBLIC_DIR, p));
     if (!file.startsWith(PUBLIC_DIR) || file.includes(`${sep}.`)) return false;
@@ -482,9 +482,14 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
         }
         throw new HttpError(methodMismatch ? 405 : 404, methodMismatch ? 'Méthode non autorisée.' : 'Route inconnue.');
       }
+      // Ancienne adresse de l'administration.
+      if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+        res.writeHead(301, { Location: '/espace/' });
+        return res.end();
+      }
       if (await serveStatic(req, res, url.pathname)) return;
       // Repli SPA
-      const fallback = url.pathname.startsWith('/admin') ? '/admin/index.html' : '/index.html';
+      const fallback = url.pathname.startsWith('/espace') ? '/espace/index.html' : '/index.html';
       if (req.method === 'GET' && (req.headers.accept || '').includes('text/html') && await serveStatic(req, res, fallback)) return;
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Introuvable');

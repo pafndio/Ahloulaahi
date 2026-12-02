@@ -32,13 +32,14 @@ export const markError = (item, error) => run('readwrite', (s) => s.put({ ...ite
 export async function flush() {
   const work = async () => {
     const items = await list();
-    let sent = 0, failed = 0;
+    let sent = 0, failed = 0, needsLogin = false;
     for (const item of items) {
       if (item.error) { failed++; continue; }
       let res;
       try {
         res = await fetch('/api/inscriptions', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
           body: JSON.stringify({ ...item.payload, offline: true }),
         });
@@ -46,13 +47,14 @@ export async function flush() {
         break; // toujours hors-ligne
       }
       if (res.ok) { await remove(item.id); sent++; }
+      else if (res.status === 401 || res.status === 403) { needsLogin = true; break; } // session requise
       else if (res.status >= 400 && res.status < 500 && res.status !== 429) {
         const body = await res.json().catch(() => ({}));
         await markError(item, body.error || 'Inscription refusée.');
         failed++;
       } else break;
     }
-    return { sent, failed };
+    return { sent, failed, needsLogin };
   };
   // Verrou partagé avec le service worker pour éviter les doubles envois.
   if (navigator.locks) return navigator.locks.request('ahl-outbox', work);

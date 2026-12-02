@@ -64,7 +64,7 @@ export function openDb(file) {
       nom TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE COLLATE NOCASE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('admin','editeur','lecteur')),
+      role TEXT NOT NULL CHECK (role IN ('admin','editeur','lecteur','agent')),
       actif INTEGER NOT NULL DEFAULT 1,
       must_change_password INTEGER NOT NULL DEFAULT 0,
       last_login TEXT,
@@ -93,7 +93,23 @@ export function openDb(file) {
     );
     CREATE INDEX IF NOT EXISTS ix_audit_created ON audit(created_at);
   `);
+  migrateUsersRoles(db);
   return db;
+}
+
+// Bases créées avant le rôle « agent » : la contrainte CHECK doit être reconstruite.
+function migrateUsersRoles(db) {
+  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get();
+  if (sql.includes("'agent'")) return;
+  db.exec('PRAGMA foreign_keys = OFF');
+  tx(db, () => {
+    // Nouvelle table puis renommage : les références des autres tables restent sur « users ».
+    db.exec(`${sql.replace("'lecteur')", "'lecteur','agent')").replace(/CREATE TABLE "?users"?/, 'CREATE TABLE users_new')};
+      INSERT INTO users_new SELECT * FROM users;
+      DROP TABLE users;
+      ALTER TABLE users_new RENAME TO users;`);
+  });
+  db.exec('PRAGMA foreign_keys = ON');
 }
 
 // Exécute fn dans une transaction.

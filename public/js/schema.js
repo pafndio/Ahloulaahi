@@ -31,6 +31,7 @@ export const ROLES = [
   { value: 'admin', label: 'Administrateur' },
   { value: 'editeur', label: 'Éditeur' },
   { value: 'lecteur', label: 'Lecteur' },
+  { value: 'agent', label: 'Agent de recensement' },
 ];
 
 export const PROFESSIONS_SUGGEREES = [

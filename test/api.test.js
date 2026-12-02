@@ -2,7 +2,10 @@ import '../server/node-check.js';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { openDb } from '../server/db.js';
 import { createApp } from '../server/app.js';
 import { hashPassword } from '../server/security.js';
@@ -58,17 +61,18 @@ test('tous les fichiers précachés par le service worker existent', () => {
   }
 });
 
-test('inscription publique valide puis doublons refusés', async () => {
-  let r = await call('/api/inscriptions', { method: 'POST', body: member() });
+test('inscription saisie par un utilisateur connecté puis doublons refusés', async () => {
+  const cookie = await login();
+  let r = await call('/api/inscriptions', { method: 'POST', body: member(), cookie });
   assert.equal(r.status, 201);
   const body = await r.json();
   assert.match(body.matricule, /^AHL-\d{4}-\d{6}$/);
 
-  r = await call('/api/inscriptions', { method: 'POST', body: member({ carte_electeur: '999999999' }) });
+  r = await call('/api/inscriptions', { method: 'POST', body: member({ carte_electeur: '999999999' }), cookie });
   assert.equal(r.status, 409);
   assert.equal((await r.json()).duplicate, 'telephone');
 
-  r = await call('/api/inscriptions', { method: 'POST', body: member({ telephone: '781112233' }) });
+  r = await call('/api/inscriptions', { method: 'POST', body: member({ telephone: '781112233' }), cookie });
   assert.equal(r.status, 409);
   assert.equal((await r.json()).duplicate, 'carte_electeur');
 });
@@ -76,6 +80,7 @@ test('inscription publique valide puis doublons refusés', async () => {
 test('validation : cascade géographique, téléphone, consentement', async () => {
   const r = await call('/api/inscriptions', {
     method: 'POST',
+    cookie: await login(),
     body: member({ telephone: '12345', departement: 'Dakar', consentement: false, carte_electeur: '' }),
   });
   assert.equal(r.status, 422);
@@ -90,10 +95,51 @@ test('sans en-tête anti-CSRF ou depuis une autre origine : refusé', async () =
   assert.equal(r.status, 403);
 });
 
-test('les routes admin exigent une session', async () => {
+test('toutes les routes de données exigent une session', async () => {
   for (const p of ['/api/members', '/api/stats', '/api/members/export.csv', '/api/users']) {
     assert.equal((await call(p)).status, 401, p);
   }
+  assert.equal((await call('/api/inscriptions', { method: 'POST', body: member({ telephone: '700000001' }) })).status, 401);
+});
+
+test('agent de recensement : inscrit des membres sans accéder au registre', async () => {
+  const cookie = await login();
+  let r = await call('/api/users', { method: 'POST', cookie, body: { nom: 'Agent Terrain', email: 'agent@test.sn', role: 'agent', password: 'Agent-Terrain-1' } });
+  assert.equal(r.status, 201);
+  r = await call('/api/auth/login', { method: 'POST', body: { email: 'agent@test.sn', password: 'Agent-Terrain-1' } });
+  const ac = r.headers.get('set-cookie').split(';')[0];
+  r = await call('/api/auth/password', { method: 'POST', cookie: ac, body: { current: 'Agent-Terrain-1', next: 'Agent-Terrain-2026' } });
+  assert.equal(r.status, 200);
+  r = await call('/api/inscriptions', { method: 'POST', cookie: ac, body: member({ prenom: 'Moussa', sexe: 'M', telephone: '760001122', carte_electeur: '111222333' }) });
+  assert.equal(r.status, 201);
+  for (const p of ['/api/members', '/api/stats', '/api/members/export.csv', '/api/users', '/api/audit']) {
+    assert.equal((await call(p, { cookie: ac })).status, 403, p);
+  }
+  // La fiche est en attente et rattachée à l'agent.
+  const list = await (await call('/api/members?q=moussa', { cookie })).json();
+  assert.equal(list.items[0].statut, 'en_attente');
+  const fiche = await (await call(`/api/members/${list.items[0].id}`, { cookie })).json();
+  assert.equal(fiche.created_by, 2);
+  await call(`/api/members/${list.items[0].id}`, { method: 'DELETE', cookie });
+});
+
+test('migration : une base sans le rôle « agent » est mise à niveau sans perte', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'ahl-')), 'old.db');
+  const old = new DatabaseSync(file);
+  old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK (role IN ('admin','editeur','lecteur')), actif INTEGER NOT NULL DEFAULT 1,
+      must_change_password INTEGER NOT NULL DEFAULT 0, last_login TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+    CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, ip TEXT, user_agent TEXT);
+    INSERT INTO users (nom, email, password_hash, role) VALUES ('A', 'a@t.sn', 'h', 'admin');
+    INSERT INTO sessions VALUES ('t', 1, 0, 1, NULL, NULL);`);
+  old.close();
+  const m = openDb(file);
+  m.prepare("INSERT INTO users (nom, email, password_hash, role) VALUES ('B', 'b@t.sn', 'h', 'agent')").run();
+  assert.match(m.prepare("SELECT sql FROM sqlite_master WHERE name = 'sessions'").get().sql, /REFERENCES users\(id\)/);
+  m.prepare('DELETE FROM users WHERE id = 1').run();
+  assert.equal(m.prepare('SELECT COUNT(*) n FROM sessions').get().n, 0);
+  m.close();
 });
 
 test('connexion : mauvais mot de passe puis verrouillage', async () => {
@@ -192,8 +238,12 @@ test('fichiers statiques : en-têtes de sécurité et pas de traversée de répe
   let r = await fetch(`${base}/`);
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
-  r = await fetch(`${base}/admin/`);
+  assert.match(await r.text(), /Espace sécurisé/);
+  r = await fetch(`${base}/espace/`);
   assert.equal(r.status, 200);
+  r = await fetch(`${base}/admin/`, { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/espace/');
   r = await fetch(`${base}/..%2f..%2fpackage.json`);
   assert.notEqual(r.status, 200);
 });

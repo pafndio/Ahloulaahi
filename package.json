@@ -11,6 +11,7 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "seed": "node scripts/seed.mjs",
+    "reset-admin": "node scripts/reset-admin.mjs",
     "build:geo": "node scripts/build-geo.mjs",
     "test": "node --test test/*.test.js"
   },

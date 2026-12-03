@@ -51,6 +51,18 @@ Le site est alors en ligne sur **https://ahloulahi.sn** (page d'accueil) et **ht
 - **Mises à jour** : chaque modification fusionnée dans `main` est déployée automatiquement. La base, sur le disque, est conservée.
 - **Données de démonstration** : ne lancez pas `npm run seed` en production.
 
+## Mot de passe administrateur oublié
+
+1. Dans Render, ouvrez le service **ahloulaahi → Shell**.
+2. Tapez :
+   ```bash
+   npm run reset-admin
+   ```
+   S'il y a plusieurs administrateurs, ajoutez l'e-mail du compte : `npm run reset-admin -- admin@ahloulahi.sn`.
+3. Un **mot de passe provisoire** s'affiche. Connectez-vous avec, puis choisissez-en un nouveau.
+
+Les membres et les autres comptes ne sont pas modifiés. L'opération est inscrite au journal d'activité.
+
 ## En cas de problème
 
 | Symptôme | Cause probable |

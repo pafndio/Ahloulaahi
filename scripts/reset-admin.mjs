@@ -29,7 +29,7 @@ if (email) {
   process.exit(1);
 }
 
-const password = `Ahl-${randomBytes(9).toString('base64url')}`;
+const password = `Akb-${randomBytes(9).toString('base64url')}`;
 db.prepare('UPDATE users SET password_hash = ?, must_change_password = 1, actif = 1 WHERE id = ?')
   .run(await hashPassword(password), user.id);
 db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);

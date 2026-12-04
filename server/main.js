@@ -9,12 +9,24 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/akhloubadar.db', import.meta.url));
 
-const db = openDb(DB_FILE);
+let db;
+try {
+  db = openDb(DB_FILE);
+} catch (e) {
+  if (e.code !== 'EACCES' && e.code !== 'EROFS' && e.code !== 'ENOENT') throw e;
+  console.error(`
+  Impossible d'écrire la base de données ici : ${DB_FILE}
+  (${e.code} sur ${e.path || DB_FILE})
+  Sur Render : ajoutez un disque persistant (Disks → Add Disk) monté sur le dossier de DB_FILE,
+  par exemple Mount Path /var/data pour DB_FILE=/var/data/akhloubadar.db.
+`);
+  process.exit(1);
+}
 
 // Premier démarrage : création du compte administrateur.
 if (!db.prepare('SELECT COUNT(*) n FROM users').get().n) {
   const email = (process.env.ADMIN_EMAIL || 'admin@akhloubadar.sn').toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || `Ahl-${randomBytes(9).toString('base64url')}`;
+  const password = process.env.ADMIN_PASSWORD || `Akb-${randomBytes(9).toString('base64url')}`;
   const problem = process.env.ADMIN_PASSWORD && passwordProblem(process.env.ADMIN_PASSWORD);
   if (problem) {
     console.error(`\n  ADMIN_PASSWORD refusé : ${problem}\n`);

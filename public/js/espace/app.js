@@ -27,7 +27,7 @@ const allowed = (v) => (state.offline ? v.offline
 const homeView = () => (allowed(VIEWS.tableau) ? 'tableau' : 'inscription');
 
 // Mémorise l'utilisateur pour la saisie hors-ligne (aucune donnée du registre).
-const USER_KEY = 'ahl-user';
+const USER_KEY = 'akb-user';
 function rememberUser(u) {
   try {
     if (u) localStorage.setItem(USER_KEY, JSON.stringify({ nom: u.nom, role: u.role }));

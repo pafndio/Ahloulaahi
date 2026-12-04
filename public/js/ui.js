@@ -101,7 +101,7 @@ export function timeAgo(d) {
 // Thème clair / sombre mémorisé par appareil.
 export function initTheme() {
   try {
-    const t = localStorage.getItem('ahl-theme');
+    const t = localStorage.getItem('akb-theme');
     if (t) document.documentElement.dataset.theme = t;
   } catch { /* stockage indisponible */ }
 }
@@ -109,7 +109,7 @@ export function toggleTheme() {
   const root = document.documentElement;
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.theme = dark ? 'light' : 'dark';
-  try { localStorage.setItem('ahl-theme', root.dataset.theme); } catch { /* ignoré */ }
+  try { localStorage.setItem('akb-theme', root.dataset.theme); } catch { /* ignoré */ }
   return root.dataset.theme;
 }
 export const isDark = () => {

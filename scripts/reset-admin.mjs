@@ -8,7 +8,7 @@ const { randomBytes } = await import('node:crypto');
 const { openDb } = await import('../server/db.js');
 const { hashPassword } = await import('../server/security.js');
 
-const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/ahloulaahi.db', import.meta.url));
+const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/akhloubadar.db', import.meta.url));
 const db = openDb(DB_FILE);
 const email = (process.argv[2] || '').trim().toLowerCase();
 const admins = db.prepare("SELECT id, nom, email FROM users WHERE role = 'admin' ORDER BY id").all();

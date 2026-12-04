@@ -1,5 +1,5 @@
 /* Service worker — Akhlou Badar */
-const VERSION = 'ahl-v3';
+const VERSION = 'akb-v1';
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/css/base.css', '/css/card.css', '/css/landing.css', '/css/wizard.css', '/css/admin.css',
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (e) => {
 // ---- Synchronisation des inscriptions hors-ligne ----
 function idb(mode, fn) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('ahl-outbox', 1);
+    const open = indexedDB.open('akb-outbox', 1);
     open.onupgradeneeded = () => open.result.createObjectStore('pending', { keyPath: 'id', autoIncrement: true });
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
@@ -94,6 +94,6 @@ async function flush() {
 }
 
 self.addEventListener('sync', (e) => {
-  if (e.tag !== 'ahl-outbox') return;
-  e.waitUntil(self.navigator?.locks ? self.navigator.locks.request('ahl-outbox', flush) : flush());
+  if (e.tag !== 'akb-outbox') return;
+  e.waitUntil(self.navigator?.locks ? self.navigator.locks.request('akb-outbox', flush) : flush());
 });

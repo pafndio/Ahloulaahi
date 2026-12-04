@@ -8,7 +8,7 @@ import { validateMember } from '../server/validation.js';
 import { SITUATIONS, NIVEAUX, FONCTIONS, PROFESSIONS_SUGGEREES, GROUPES_SANGUINS } from '../public/js/schema.js';
 
 const N = Number(process.argv[2]) || 300;
-const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/ahloulaahi.db', import.meta.url));
+const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/akhloubadar.db', import.meta.url));
 const db = openDb(DB_FILE);
 const repo = createMembersRepo(db);
 const geo = JSON.parse(readFileSync(new URL('../public/data/senegal.json', import.meta.url), 'utf8'));

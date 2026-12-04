@@ -16,20 +16,20 @@ Durée : environ 30 minutes, plus le délai de propagation du domaine (de quelqu
 1. Dans Render : **New → Blueprint**.
 2. Autorisez Render à accéder au dépôt GitHub `pafndio/Ahloulaahi`, puis sélectionnez-le.
 3. Render lit le fichier `render.yaml` et propose :
-   - un service web **ahloulaahi**, offre *Standard* (25 $/mois) ;
+   - un service web **akhloubadar**, offre *Standard* (25 $/mois) ;
    - un disque persistant de **1 Go** (0,25 $/mois), monté sur `/var/data`, où se trouve la base de données.
 4. Render demande deux valeurs :
    - `ADMIN_EMAIL` : l'e-mail de connexion de l'administrateur, par exemple `admin@akhloubadar.sn` ;
    - `ADMIN_PASSWORD` : le mot de passe provisoire choisi au point 0. Il sert uniquement à créer le compte au premier démarrage.
 5. Cliquez sur **Apply**, puis attendez que le déploiement passe à **Live** (2 à 3 minutes).
-6. Ouvrez l'adresse fournie, de la forme `https://ahloulaahi.onrender.com` :
+6. Ouvrez l'adresse fournie, de la forme `https://akhloubadar.onrender.com` :
    - la page d'accueil est à la racine du site ;
    - l'espace sécurisé est sur `/espace/`. Connectez-vous et choisissez votre mot de passe définitif.
 7. Créez ensuite les comptes des responsables et des agents de recensement (**Utilisateurs**).
 
 ## 2. Brancher le domaine akhloubadar.sn
 
-1. Dans Render : service **ahloulaahi → Settings → Custom Domains → Add**.
+1. Dans Render : service **akhloubadar → Settings → Custom Domains → Add**.
    - Ajoutez `akhloubadar.sn`, puis `www.akhloubadar.sn`.
    - Render affiche les enregistrements DNS à créer.
 2. Dans l'espace client Kheweul, **Gestion DNS** du domaine, créez les enregistrements **exactement comme Render les indique** :
@@ -37,7 +37,7 @@ Durée : environ 30 minutes, plus le délai de propagation du domaine (de quelqu
    | Type | Nom | Valeur |
    |---|---|---|
    | `A` | `@` (ou vide) | l'adresse IP donnée par Render (actuellement `216.24.57.1`) |
-   | `CNAME` | `www` | `ahloulaahi.onrender.com` |
+   | `CNAME` | `www` | `akhloubadar.onrender.com` |
 
    Supprimez les anciens enregistrements `A` ou `CNAME` existants sur `@` et `www`, par exemple une page de parking.
 3. Revenez sur Render et cliquez sur **Verify**. Le certificat HTTPS est créé automatiquement.
@@ -53,7 +53,7 @@ Le site est alors en ligne sur **https://akhloubadar.sn** (page d'accueil) et **
 
 ## Mot de passe administrateur oublié
 
-1. Dans Render, ouvrez le service **ahloulaahi → Shell**.
+1. Dans Render, ouvrez le service **akhloubadar → Shell**.
 2. Tapez :
    ```bash
    npm run reset-admin

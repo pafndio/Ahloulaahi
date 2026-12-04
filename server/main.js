@@ -7,7 +7,7 @@ import { hashPassword, passwordProblem } from './security.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
-const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/ahloulaahi.db', import.meta.url));
+const DB_FILE = process.env.DB_FILE || fileURLToPath(new URL('../data/akhloubadar.db', import.meta.url));
 
 const db = openDb(DB_FILE);
 

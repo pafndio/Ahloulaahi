@@ -10,7 +10,7 @@ import { STATUTS, ROLES, formatPhone, ageFrom } from '../public/js/schema.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 const SESSION_TTL = 8 * 3600 * 1000;
-const COOKIE = 'ahl_sid';
+const COOKIE = 'akb_sid';
 const MAX_BODY = 1_000_000;
 
 const MIME = {

@@ -1,7 +1,7 @@
 // File d'attente hors-ligne des inscriptions (IndexedDB).
 // Le service worker (sw.js) partage la même base pour la synchronisation en arrière-plan.
 
-const DB = 'ahl-outbox';
+const DB = 'akb-outbox';
 const STORE = 'pending';
 
 function open() {
@@ -57,6 +57,6 @@ export async function flush() {
     return { sent, failed, needsLogin };
   };
   // Verrou partagé avec le service worker pour éviter les doubles envois.
-  if (navigator.locks) return navigator.locks.request('ahl-outbox', work);
+  if (navigator.locks) return navigator.locks.request('akb-outbox', work);
   return work();
 }

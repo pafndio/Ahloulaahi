@@ -197,7 +197,7 @@ export async function render(view) {
     await outbox.enqueue(data);
     try {
       const reg = await navigator.serviceWorker?.ready;
-      await reg?.sync?.register('ahl-outbox');
+      await reg?.sync?.register('akb-outbox');
     } catch { /* Background Sync non pris en charge : envoi au retour en ligne */ }
     showSuccess(data, true);
     refreshOutbox();

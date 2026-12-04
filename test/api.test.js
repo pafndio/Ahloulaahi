@@ -124,7 +124,7 @@ test('agent de recensement : inscrit des membres sans accéder au registre', asy
 });
 
 test('migration : une base sans le rôle « agent » est mise à niveau sans perte', () => {
-  const file = join(mkdtempSync(join(tmpdir(), 'ahl-')), 'old.db');
+  const file = join(mkdtempSync(join(tmpdir(), 'akb-')), 'old.db');
   const old = new DatabaseSync(file);
   old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
       password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK (role IN ('admin','editeur','lecteur')), actif INTEGER NOT NULL DEFAULT 1,

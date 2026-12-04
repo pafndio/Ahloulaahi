@@ -84,7 +84,7 @@ npm test
 | Variable | Rôle | Défaut |
 |---|---|---|
 | `PORT` / `HOST` | Adresse d'écoute | `3000` / `0.0.0.0` |
-| `DB_FILE` | Fichier SQLite | `data/ahloulaahi.db` |
+| `DB_FILE` | Fichier SQLite | `data/akhloubadar.db` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Compte administrateur initial | `admin@akhloubadar.sn` / généré |
 | `COOKIE_SECURE=1` | Force l'attribut `Secure` du cookie | — |
 | `TRUST_PROXY=1` | Derrière un reverse proxy (IP réelle, détection HTTPS) | — |

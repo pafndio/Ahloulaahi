@@ -2,7 +2,7 @@
 # Render → New → Blueprint → choisir ce dépôt.
 services:
   - type: web
-    name: ahloulaahi
+    name: akhloubadar
     runtime: node
     plan: standard          # 25 $/mois (2 Go RAM, 1 CPU) ; « starter » à 7 $ suffit pour démarrer
     region: frankfurt       # région la plus proche du Sénégal
@@ -19,7 +19,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DB_FILE
-        value: /var/data/ahloulaahi.db
+        value: /var/data/akhloubadar.db
       - key: TRUST_PROXY
         value: "1"
       - key: COOKIE_SECURE

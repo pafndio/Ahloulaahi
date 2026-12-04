@@ -1,5 +1,5 @@
-/* Service worker — Ahlou Lahi */
-const VERSION = 'ahl-v2';
+/* Service worker — Akhlou Badar */
+const VERSION = 'ahl-v3';
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/css/base.css', '/css/card.css', '/css/landing.css', '/css/wizard.css', '/css/admin.css',

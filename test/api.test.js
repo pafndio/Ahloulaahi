@@ -66,7 +66,7 @@ test('inscription saisie par un utilisateur connecté puis doublons refusés', a
   let r = await call('/api/inscriptions', { method: 'POST', body: member(), cookie });
   assert.equal(r.status, 201);
   const body = await r.json();
-  assert.match(body.matricule, /^AHL-\d{4}-\d{6}$/);
+  assert.match(body.matricule, /^AKB-\d{4}-\d{6}$/);
 
   r = await call('/api/inscriptions', { method: 'POST', body: member({ carte_electeur: '999999999' }), cookie });
   assert.equal(r.status, 409);

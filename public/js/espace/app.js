@@ -44,9 +44,9 @@ function renderLogin(message) {
   root.innerHTML = `
   <div class="login">
     <section class="login-art pattern-dark">
-      <div class="brand"><img src="/icons/logo.svg" alt=""> Ahlou Lahi</div>
+      <div class="brand"><img src="/icons/logo.svg" alt=""> Akhlou Badar</div>
       <div>
-        <div class="ar-big ar" lang="ar">أهل الله</div>
+        <div class="ar-big ar" lang="ar">أهل بدر</div>
         <h1>Registre des membres</h1>
         <p>Pilotez la communauté sur tout le territoire : inscriptions, validations, cartographie et statistiques en temps réel.</p>
         <ul class="login-feats">
@@ -55,7 +55,7 @@ function renderLogin(message) {
           <li>${icon('trend')} Tableau de bord et exports en un clic</li>
         </ul>
       </div>
-      <p class="tiny" style="color:rgba(255,255,255,.55)">© ${new Date().getFullYear()} Ahlou Lahi</p>
+      <p class="tiny" style="color:rgba(255,255,255,.55)">© ${new Date().getFullYear()} Akhlou Badar</p>
       <span class="orb" aria-hidden="true"></span>
     </section>
     <section class="login-panel">
@@ -108,8 +108,8 @@ function renderForcedPassword() {
   root.innerHTML = `
   <div class="login">
     <section class="login-art pattern-dark">
-      <div class="brand"><img src="/icons/logo.svg" alt=""> Ahlou Lahi</div>
-      <div><div class="ar-big ar" lang="ar">أهل الله</div><h1>Sécurisez votre compte</h1>
+      <div class="brand"><img src="/icons/logo.svg" alt=""> Akhlou Badar</div>
+      <div><div class="ar-big ar" lang="ar">أهل بدر</div><h1>Sécurisez votre compte</h1>
       <p>Pour votre première connexion, choisissez un mot de passe personnel. Il ne doit être communiqué à personne.</p></div>
       <span></span>
     </section>
@@ -157,7 +157,7 @@ function renderShell() {
   <div class="shell" id="shell">
     <aside class="sidebar pattern-dark" id="sidebar">
       <a class="brand" href="#/${homeView()}"><img src="/icons/logo.svg" alt="">
-        <span><strong>Ahlou Lahi</strong><small class="ar" lang="ar">أهل الله</small></span></a>
+        <span><strong>Akhlou Badar</strong><small class="ar" lang="ar">أهل بدر</small></span></a>
       <nav class="nav" aria-label="Navigation principale">
         ${group('pilotage', 'Pilotage')}
         ${group('admin', state.offline ? '' : 'Compte & administration')}
@@ -243,7 +243,7 @@ async function route() {
   const key = VIEWS[name] && allowed(VIEWS[name]) ? name : homeView();
   const v = VIEWS[key];
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
-  document.title = `${v.title} — Ahlou Lahi`;
+  document.title = `${v.title} — Akhlou Badar`;
   const gs = document.querySelector('#gsearch input');
   if (gs && key === 'membres') gs.value = query.q || '';
   const token = ++routeToken;

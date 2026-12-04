@@ -75,7 +75,7 @@ export function createMembersRepo(db) {
         `INSERT INTO members (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`,
       ).run(...vals);
       const id = Number(info.lastInsertRowid);
-      const matricule = `AHL-${new Date().getFullYear()}-${String(id).padStart(6, '0')}`;
+      const matricule = `AKB-${new Date().getFullYear()}-${String(id).padStart(6, '0')}`;
       db.prepare(`UPDATE members SET matricule = ?, search_text = search_text || ' ' || ? WHERE id = ?`)
         .run(matricule, matricule.toLowerCase(), id);
       return this.get(id);

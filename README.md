@@ -1,6 +1,6 @@
-# Ahlou Lahi — Registre des membres
+# Akhlou Badar — Registre des membres
 
-Application **interne** (Progressive Web App) de recensement des membres de l'organisation **Ahlou Lahi**
+Application **interne** (Progressive Web App) de recensement des membres de l'organisation **Akhlou Badar**
 dans les régions du Sénégal. Seule la page d'accueil est publique : tout le reste (inscriptions, registre,
 tableau de bord, administration) est accessible après une connexion sécurisée.
 
@@ -25,7 +25,7 @@ L'ancienne adresse `/admin` redirige vers `/espace/`.
 - **Hors-ligne** : application installable, interface en cache (service worker). Un agent déjà connecté sur
   l'appareil peut saisir des inscriptions sans réseau (et uniquement cela : aucune donnée du registre n'est
   disponible hors-ligne) ; elles sont mises en file (IndexedDB) puis envoyées au retour du réseau, avec sa session.
-- Carte de membre générée avec matricule (`AHL-2026-000123`), imprimable.
+- Carte de membre générée avec matricule (`AKB-2026-000123`), imprimable.
 
 #### Registre et administration
 - **Tableau de bord** : indicateurs (total, nouveaux sur 30 jours avec tendance, à valider, couverture électorale,
@@ -85,12 +85,12 @@ npm test
 |---|---|---|
 | `PORT` / `HOST` | Adresse d'écoute | `3000` / `0.0.0.0` |
 | `DB_FILE` | Fichier SQLite | `data/ahloulaahi.db` |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Compte administrateur initial | `admin@ahloulaahi.sn` / généré |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Compte administrateur initial | `admin@akhloubadar.sn` / généré |
 | `COOKIE_SECURE=1` | Force l'attribut `Secure` du cookie | — |
 | `TRUST_PROXY=1` | Derrière un reverse proxy (IP réelle, détection HTTPS) | — |
 
 ### Mise en production
-Le guide pas à pas pour Render et le domaine `ahloulahi.sn` est dans [DEPLOIEMENT.md](DEPLOIEMENT.md) ; la configuration est dans `render.yaml`.
+Le guide pas à pas pour Render et le domaine `akhloubadar.sn` est dans [DEPLOIEMENT.md](DEPLOIEMENT.md) ; la configuration est dans `render.yaml`.
 
 - Servez l'application en **HTTPS** (obligatoire pour l'installation PWA et le service worker hors `localhost`),
   par exemple derrière Nginx ou Caddy avec `TRUST_PROXY=1`.

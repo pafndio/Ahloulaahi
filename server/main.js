@@ -13,7 +13,7 @@ const db = openDb(DB_FILE);
 
 // Premier démarrage : création du compte administrateur.
 if (!db.prepare('SELECT COUNT(*) n FROM users').get().n) {
-  const email = (process.env.ADMIN_EMAIL || 'admin@ahloulaahi.sn').toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || 'admin@akhloubadar.sn').toLowerCase();
   const password = process.env.ADMIN_PASSWORD || `Ahl-${randomBytes(9).toString('base64url')}`;
   const problem = process.env.ADMIN_PASSWORD && passwordProblem(process.env.ADMIN_PASSWORD);
   if (problem) {
@@ -35,5 +35,5 @@ const handler = createApp({
 });
 
 createServer(handler).listen(PORT, HOST, () => {
-  console.log(`Ahlou Lahi — http://localhost:${PORT}  (admin : http://localhost:${PORT}/admin)`);
+  console.log(`Akhlou Badar — http://localhost:${PORT}  (admin : http://localhost:${PORT}/admin)`);
 });

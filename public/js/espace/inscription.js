@@ -31,7 +31,7 @@ const STEPS = [
     html: () => `<div class="review" id="review"></div>
       <div class="consent" data-field="consentement">
         <label class="check"><input type="checkbox" name="consentement">
-        <span>Le membre accepte que ses données soient enregistrées et traitées par l’organisation Ahlou Lahi
+        <span>Le membre accepte que ses données soient enregistrées et traitées par l’organisation Akhlou Badar
         pour la gestion de ses membres. Elles ne seront ni vendues ni cédées à des tiers.</span></label>
       </div>`,
     fields: ['consentement'],

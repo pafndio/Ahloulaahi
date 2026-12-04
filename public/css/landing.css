@@ -193,6 +193,7 @@ body { background: var(--bg); overflow-x: hidden; }
   .nav-cta { margin-left: auto; }
 }
 @media (max-width: 560px) {
+  .nav-inner { gap: 12px; }
   .wrap { width: calc(100% - 32px); }
   .nav-cta { padding: 0 12px; font-size: 13px; }
   .nav-cta svg { display: none; }
@@ -212,4 +213,7 @@ body { background: var(--bg); overflow-x: hidden; }
   .mock-row { grid-template-columns: 1fr; }
   .cta-inner { padding: 48px 20px; border-radius: 24px; }
   .footer-inner { flex-direction: column; text-align: center; }
+}
+@media (max-width: 440px) {
+  .nav .logo span { display: none; }
 }

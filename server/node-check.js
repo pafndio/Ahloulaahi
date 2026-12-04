@@ -3,7 +3,7 @@
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 13)) {
   console.error(`
-  Node.js ${process.versions.node} est trop ancien pour Ahlou Lahi.
+  Node.js ${process.versions.node} est trop ancien pour Akhlou Badar.
   Installez Node.js 22.13 ou plus récent (version « LTS ») depuis https://nodejs.org,
   fermez puis rouvrez le terminal, et vérifiez avec : node --version
 `);

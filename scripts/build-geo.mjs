@@ -65,7 +65,7 @@ for (const line of tsv.split('\n').slice(1)) {
 
 const coll = new Intl.Collator('fr');
 const out = {
-  source: 'Liste officielle des communes du Sénégal fournie par l’organisation Ahlou Lahi',
+  source: 'Liste officielle des communes du Sénégal fournie par l’organisation Akhlou Badar',
   regions: [...regions.keys()].sort(coll.compare).map((nom) => ({
     nom,
     departements: [...regions.get(nom).keys()].sort(coll.compare).map((d) => ({

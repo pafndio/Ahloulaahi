@@ -1,7 +1,7 @@
 {
-  "name": "Ahlou Lahi — Registre de la communauté",
-  "short_name": "Ahlou Lahi",
-  "description": "Plateforme interne de recensement des membres de l'organisation Ahlou Lahi au Sénégal.",
+  "name": "Akhlou Badar — Registre de la communauté",
+  "short_name": "Akhlou Badar",
+  "description": "Plateforme interne de recensement des membres de l'organisation Akhlou Badar au Sénégal.",
   "lang": "fr-SN",
   "start_url": "/espace/?source=pwa",
   "scope": "/",

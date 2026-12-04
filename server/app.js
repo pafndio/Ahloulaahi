@@ -275,7 +275,7 @@ export function createApp({ db, secureCookies = false, trustProxy = false, log =
     const statutLabel = Object.fromEntries(STATUTS.map((s) => [s.value, s.label]));
     res.writeHead(200, {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="membres-ahloulaahi-${new Date().toISOString().slice(0, 10)}.csv"`,
+      'Content-Disposition': `attachment; filename="membres-akhloubadar-${new Date().toISOString().slice(0, 10)}.csv"`,
       'Cache-Control': 'no-store',
     });
     res.write('﻿' + cols.map(([, l]) => cell(l)).join(';') + '\r\n');

@@ -1,7 +1,7 @@
 {
-  "name": "ahloulaahi",
+  "name": "akhloubadar",
   "version": "1.0.0",
-  "description": "PWA de recensement des membres de l'organisation Ahlou Lahi au Sénégal, avec espace d'administration sécurisé.",
+  "description": "PWA de recensement des membres de l'organisation Akhlou Badar au Sénégal, avec espace d'administration sécurisé.",
   "type": "module",
   "private": true,
   "engines": {
